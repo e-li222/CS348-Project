@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<body>
+  <h1>{% if build %}Edit Build #{{ build.build_id }}{% else %}Add Build{% endif %}</h1>
+
+  <form method="post">
+    <label>Status
+      <select name="curr_status">
+        {% for s in ['running', 'success', 'failed', 'cancelled'] %}
+          <option value="{{ s }}"
+            {% if build and build.curr_status == s %}selected{% endif %}>
+            {{ s }}
+          </option>
+        {% endfor %}
+      </select>
+    </label><br>
+
+    <label>Started at
+      <input name="started_at" required placeholder="2026-11-11 18:30:00"
+             value="{{ build.started_at if build else '' }}">
+    </label><br>
+
+    <label>Duration (sec)
+      <input name="duration_in_sec" type="number" min="0" required
+             value="{{ build.duration_in_sec if build else '' }}">
+    </label><br>
+
+    <label>Commit ID
+      <input name="commit_id" required
+             value="{{ build.commit_id if build else '' }}">
+    </label><br>
+
+    <label>Branch
+      <select name="branch_id">
+        {% for b in branches %}
+          <option value="{{ b.branch_id }}"
+            {% if build and build.branch_id == b.branch_id %}selected{% endif %}>
+            {{ b.branch_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label><br>
+
+    <button type="submit">Save</button>
+  </form>
+
+  <a href="{{ url_for('list_builds') }}">Back to list</a>
+</body>
+</html>

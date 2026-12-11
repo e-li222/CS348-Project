@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<body>
+  <h1>Build Report</h1>
+  <a href="{{ url_for('list_builds') }}">Back to builds</a>
+
+  <form method="get">
+    <label>Repo
+      <select name="repo_id">
+        <option value="">All</option>
+        {% for r in repos %}
+          <option value="{{ r.repo_id }}" {% if f.get('repo_id') == r.repo_id|string %}selected{% endif %}>
+            {{ r.repo_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Branch
+      <select name="branch_id">
+        <option value="">All</option>
+        {% for b in branches %}
+          <option value="{{ b.branch_id }}" {% if f.get('branch_id') == b.branch_id|string %}selected{% endif %}>
+            {{ b.branch_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Status
+      <select name="status">
+        <option value="">All</option>
+        {% for s in ['running', 'success', 'failed', 'cancelled'] %}
+          <option value="{{ s }}" {% if f.get('status') == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>From <input type="date" name="start" value="{{ f.get('start', '') }}"></label>
+    <label>To <input type="date" name="end" value="{{ f.get('end', '') }}"></label>
+
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('report') }}">Clear</a>
+  </form>
+
+  <h2>Summary</h2>
+  <p>
+    Total builds: <b>{{ stats.total }}</b> |
+    Pass rate: <b>{{ stats.pass_rate if stats.pass_rate is not none else '-' }}%</b> |
+    Avg duration: <b>{{ stats.avg_duration if stats.avg_duration is not none else '-' }} s</b>
+  </p>
+
+  <h2>Failure Hotspots</h2>
+  {% if hotspots %}
+  <table border="1" cellpadding="6">
+    <tr><th>Repo</th><th>Branch</th><th>Failures</th></tr>
+    {% for h in hotspots %}
+    <tr><td>{{ h.repo_name }}</td><td>{{ h.branch_name }}</td><td>{{ h.failures }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No failures in this selection.</p>{% endif %}
+
+  <h2>Matching Builds</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>ID</th><th>Repo</th><th>Branch</th><th>Status</th><th>Started</th><th>Duration (s)</th><th>Commit</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.build_id }}</td><td>{{ r.repo_name }}</td><td>{{ r.branch_name }}</td>
+      <td>{{ r.curr_status }}</td><td>{{ r.started_at }}</td>
+      <td>{{ r.duration_in_sec }}</td><td>{{ r.commit_id }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No builds match.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
