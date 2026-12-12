@@ -108,10 +108,10 @@ def report():
         where += " AND b.curr_status = :status"
         params["status"] = status
     if start:
-        where += " AND date(b.started_at) >= :start"
+        where += " AND b.started_at >= :start"
         params["start"] = start
     if end:
-        where += " AND date(b.started_at) <= :end"
+        where += " AND b.started_at < date(:end, '+1 day')"
         params["end"] = end
 
     joins = """
